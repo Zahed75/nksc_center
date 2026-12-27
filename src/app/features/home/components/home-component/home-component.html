@@ -199,7 +199,7 @@
           }
         } @else {
           @for (j of recentJournals; track j.id; let first = $first) {
-            <a routerLink="/publications" class="journal-card group">
+            <a [routerLink]="journalLink(j)" class="journal-card group">
               <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-100 shadow-sm ring-1 ring-neutral-200">
                 @if (first) {
                   <span class="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-neutral-900 shadow">

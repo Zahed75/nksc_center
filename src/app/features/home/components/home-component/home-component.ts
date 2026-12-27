@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AboutService, Director } from '../../../about/services/about-service';
 import { NewsService } from '../../../../core/api/service/news/news-service';
-import { ApiService, Journal } from '../../../../core/api/service/publication/journal-service';
+import { ApiService, Journal, buildJournalSlugs } from '../../../../core/api/service/publication/journal-service';
 
 export interface Profile {
   name: string;
@@ -111,6 +111,11 @@ export class HomePageComponent implements OnInit, OnDestroy {
   /** Latest issue — replaced by the newest published journal from the API. */
   latestJournal: Journal | null = null;
   recentJournals: Journal[] = [];
+  private journalSlugs = new Map<number, string>();
+
+  journalLink(j: Journal): string[] {
+    return j.article_count > 0 ? ['/publications', this.journalSlugs.get(j.id) ?? String(j.id)] : ['/publications'];
+  }
   journalsLoading = true;
   readonly fallbackCover = '/assets/images/journal-vol16-cover.jpg';
 
@@ -163,6 +168,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.journalService.getAllJournals().subscribe({
         next: (res) => {
+          this.journalSlugs = buildJournalSlugs(res?.data ?? []);
           const journals = (res?.data ?? []).filter((j) => j.is_published);
           this.latestJournal = journals[0] ?? null;
           this.recentJournals = journals.slice(0, 4);

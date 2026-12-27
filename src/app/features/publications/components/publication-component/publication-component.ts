@@ -5,8 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { PLATFORM_ID } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-import { ApiService, Journal, JournalArticle, FilterParams } from '../../../../core/api/service/publication/journal-service';
-import { RouterModule } from '@angular/router';
+import { ApiService, Journal, JournalArticle, FilterParams, buildJournalSlugs } from '../../../../core/api/service/publication/journal-service';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../../enviornments/enviornment';
 
 @Component({
@@ -50,13 +50,38 @@ export class PublicationComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: any,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
+  private slugs = new Map<number, string>();
+
   ngOnInit() {
     this.loadAllJournals();
+    // Keep the open journal in sync with the URL (/publications/:slug), incl. back/forward.
+    this.subscriptions.add(this.route.paramMap.subscribe(() => this.syncFromRoute()));
+  }
+
+  slugOf(j: Journal): string {
+    return this.slugs.get(j.id) ?? String(j.id);
+  }
+
+  private syncFromRoute() {
+    const slug = this.route.snapshot.paramMap.get('slug');
+    if (!slug) {
+      if (this.selectedJournal) this.resetDetail();
+      if (this.isPdfModalOpen) { this.isPdfModalOpen = false; this.selectedPdfJournal = null; }
+      return;
+    }
+    if (!this.publications.length) return; // re-run once journals are loaded
+    const journal = this.publications.find(j => this.slugs.get(j.id) === slug);
+    if (!journal) { this.router.navigate(['/publications'], { replaceUrl: true }); return; }
+    if (this.selectedJournal?.id === journal.id || this.selectedPdfJournal?.id === journal.id) return;
+    if (journal.article_count > 0) this.showJournalDetail(journal);
+    else { this.resetDetail(); this.openPdfModal(journal); }
   }
 
   ngOnDestroy() {
@@ -73,6 +98,8 @@ export class PublicationComponent implements OnInit, OnDestroy {
           this.publications = response.data;
           this.filteredPublications = response.data;
           this.availableYears = this.extractUniqueYears(response.data);
+          this.slugs = buildJournalSlugs(response.data);
+          this.syncFromRoute();
         }
         this.isLoading = false;
       },
@@ -126,11 +153,7 @@ export class PublicationComponent implements OnInit, OnDestroy {
   // ─── OPEN JOURNAL: new journals show inline detail, old journals show PDF modal ───
 
   openJournal(journal: Journal) {
-    if (journal.article_count > 0) {
-      this.showJournalDetail(journal);
-    } else {
-      this.openPdfModal(journal);
-    }
+    this.router.navigate(['/publications', this.slugOf(journal)]);
   }
 
   showJournalDetail(journal: Journal) {
@@ -163,6 +186,10 @@ export class PublicationComponent implements OnInit, OnDestroy {
   }
 
   closeJournalDetail() {
+    this.router.navigate(['/publications']);
+  }
+
+  private resetDetail() {
     this.selectedJournal = null;
     this.isAbstractPreviewOpen = false;
     this.isFullDetailOpen = false;
@@ -212,6 +239,7 @@ export class PublicationComponent implements OnInit, OnDestroy {
   closePdfModal() {
     this.isPdfModalOpen = false;
     this.selectedPdfJournal = null;
+    if (this.route.snapshot.paramMap.get('slug') && !this.selectedJournal) this.router.navigate(['/publications']);
   }
 
   openPdfInNewTab(journal: Journal) {

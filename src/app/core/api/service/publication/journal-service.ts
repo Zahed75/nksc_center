@@ -90,6 +90,27 @@ export interface FilterResponse {
   };
 }
 
+/**
+ * Builds a unique, human-readable URL slug per journal, e.g. "volume-16-issue-1-2-2025".
+ * If two journals would share a slug, the later ones get "-<id>" appended.
+ */
+export function buildJournalSlugs(journals: Journal[]): Map<number, string> {
+  const clean = (v: string) => (v || '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const slugs = new Map<number, string>();
+  const used = new Set<string>();
+  for (const j of [...journals].sort((a, b) => a.id - b.id)) {
+    const vol = clean(j.volume);
+    const parts = [/^\d+$/.test(vol) ? 'volume-' + vol : vol, clean(j.issue), String(j.year)];
+    // avoid repeating the year when the issue label already contains it
+    let base = parts.filter(Boolean).join('-').replace(/-(\d{4})-\1$/, '-$1') || 'journal-' + j.id;
+    let slug = base;
+    if (used.has(slug)) slug = `${base}-${j.id}`;
+    used.add(slug);
+    slugs.set(j.id, slug);
+  }
+  return slugs;
+}
+
 @Injectable({
   providedIn: 'root'
 })
