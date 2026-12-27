@@ -268,8 +268,23 @@ export class PublicationComponent implements OnInit, OnDestroy {
     return description.length > 120 ? description.substring(0, 120) + '...' : description;
   }
 
+  /** "Volume 16" / "16" -> "Vol. 16" (the API stores either form). */
+  volLabel(volume: string | null | undefined): string {
+    return 'Vol. ' + (volume || '').replace(/^\s*(volume|vol\.?)\s*[-:]?\s*/i, '').trim();
+  }
+
+  /** "Issue 1&2, 2025" / "2" -> "Issue 1&2, 2025" / "Issue 2". */
+  issueLabel(issue: string): string {
+    const v = (issue || '').trim();
+    return /^issues?\b/i.test(v) ? v : 'Issue ' + v;
+  }
+
+  issnValue(issn: string | null | undefined): string {
+    return (issn || '').replace(/^\s*issn\s*:?\s*/i, '').trim() || '1813-2871';
+  }
+
   getJournalBadgeClass(volume: string): string {
-    const vol = parseInt(volume, 10);
+    const vol = parseInt((volume || '').replace(/\D+/g, ''), 10);
     if (vol >= 15) return 'badge-emerald';
     if (vol >= 13) return 'badge-indigo';
     if (vol >= 10) return 'badge-amber';

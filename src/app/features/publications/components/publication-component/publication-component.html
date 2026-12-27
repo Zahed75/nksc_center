@@ -69,7 +69,7 @@
           All Journals
         </button>
         <span class="breadcrumb-sep">›</span>
-        <span class="breadcrumb-current">{{ selectedJournal.title }} · Vol. {{ selectedJournal.volume }}</span>
+        <span class="breadcrumb-current">{{ selectedJournal.title }} · {{ volLabel(selectedJournal.volume) }}</span>
       </div>
 
       <div class="journal-detail-layout">
@@ -89,13 +89,13 @@
             }
             <div class="cover-info">
               <h2 class="cover-info-title">{{ selectedJournal.title }}</h2>
-              <div class="cover-info-issn">ISSN : {{ selectedJournal.issn || '1813-2871' }} (Print)</div>
+              <div class="cover-info-issn">ISSN : {{ issnValue(selectedJournal.issn) }} (Print)</div>
             </div>
           </div>
 
           <div class="detail-meta-card">
             <div class="detail-meta-row"><span class="meta-key">Volume</span><span class="meta-val">{{
-                selectedJournal.volume }}</span></div>
+                volLabel(selectedJournal.volume).replace('Vol. ', '') }}</span></div>
             <div class="detail-meta-row"><span class="meta-key">Issue</span><span class="meta-val">{{
                 selectedJournal.issue }}</span></div>
             <div class="detail-meta-row"><span class="meta-key">Year</span><span class="meta-val">{{
@@ -117,7 +117,7 @@
         <!-- RIGHT: Article list + abstract preview -->
         <main class="journal-articles-col">
           <div class="issue-heading">
-            <h2 class="issue-vol-label">Vol. {{ selectedJournal.volume }}, {{ selectedJournal.issue ?
+            <h2 class="issue-vol-label">{{ volLabel(selectedJournal.volume) }}, {{ selectedJournal.issue ?
               selectedJournal.issue + ' | ' : '' }}{{ selectedJournal.title }}</h2>
             <p class="issue-publisher">Nazmul Karim Study Center, University of Dhaka</p>
           </div>
@@ -139,7 +139,7 @@
           <!-- Overview item -->
           <div class="article-list-item overview-item">
             <div class="ali-body">
-              <h3 class="ali-title overview">Vol. {{ selectedJournal.volume }}, {{ selectedJournal.issue }} | {{
+              <h3 class="ali-title overview">{{ volLabel(selectedJournal.volume) }}, {{ selectedJournal.issue }} | {{
                 selectedJournal.title }}</h3>
               <p class="ali-author">Nazmul Karim Study Center, University of Dhaka</p>
             </div>
@@ -281,12 +281,12 @@
             <div class="cover-placeholder">
               <div class="cover-icon">📖</div>
               <span class="cover-journal-name">Journal of Sociology</span>
-              <span class="cover-vol-label">Vol. {{ pub.volume }}, Issue {{ pub.issue }}</span>
+              <span class="cover-vol-label">{{ volLabel(pub.volume) }}, {{ issueLabel(pub.issue) }}</span>
             </div>
             }
             <span class="cover-badge year-badge">{{ pub.year }}</span>
             @if (first && !searchTerm && !selectedYear) { <span class="cover-badge latest-badge">★ Latest Issue</span> }
-            <span class="cover-badge vol-badge {{ getJournalBadgeClass(pub.volume) }}">Vol. {{ pub.volume }}</span>
+            <span class="cover-badge vol-badge {{ getJournalBadgeClass(pub.volume) }}">{{ volLabel(pub.volume) }}</span>
             @if (pub.article_count > 0) { <span class="article-count-chip">{{ pub.article_count }} Articles</span> }
             <div class="cover-hover-overlay">
               <div class="hover-cta">
@@ -357,7 +357,7 @@
   <div class="fdm-header">
     <div class="fdm-header-meta">
       <span class="fdm-journal-tag">{{ selectedJournal?.title }}</span>
-      <span class="fdm-vol-tag">Vol. {{ selectedJournal?.volume }}, {{ selectedJournal?.issue }} · {{
+      <span class="fdm-vol-tag">{{ volLabel(selectedJournal?.volume) }}, {{ selectedJournal?.issue }} · {{
         selectedJournal?.year }}</span>
     </div>
     <button class="fdm-close-btn" (click)="closeFullDetail()" aria-label="Close">
@@ -504,7 +504,7 @@
     }
     <div class="pdf-modal-meta">
       <h4>{{ selectedPdfJournal.title }}</h4>
-      <p>Vol. {{ selectedPdfJournal.volume }}, Issue {{ selectedPdfJournal.issue }} · {{ selectedPdfJournal.year }}</p>
+      <p>{{ volLabel(selectedPdfJournal.volume) }}, {{ issueLabel(selectedPdfJournal.issue) }} · {{ selectedPdfJournal.year }}</p>
       <p class="small-meta">{{ selectedPdfJournal.pages }} pages · {{ formatFileSize(selectedPdfJournal.file_size_mb) }}
       </p>
     </div>

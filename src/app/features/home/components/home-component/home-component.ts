@@ -75,7 +75,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
 
   stats: HomeStat[] = [
     { value: '2000', label: 'Established', icon: 'pi pi-building' },
-    { value: '15', label: 'Journal volumes', icon: 'pi pi-book' },
+    { value: '16', label: 'Journal volumes', icon: 'pi pi-book' },
     { value: '500+', label: 'Research papers', icon: 'pi pi-file' },
     { value: '25+', label: 'Years of activity', icon: 'pi pi-calendar' },
   ];
@@ -112,7 +112,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
   latestJournal: Journal | null = null;
   recentJournals: Journal[] = [];
   journalsLoading = true;
-  readonly fallbackCover = '/assets/images/journal-vol15-cover.jpg';
+  readonly fallbackCover = '/assets/images/journal-vol16-cover.jpg';
 
   events: HomeEvent[] = [];
   eventsLoading = true;
