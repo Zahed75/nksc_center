@@ -95,7 +95,7 @@ export interface FilterResponse {
  * If two journals would share a slug, the later ones get "-<id>" appended.
  */
 export function buildJournalSlugs(journals: Journal[]): Map<number, string> {
-  const clean = (v: string) => (v || '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const clean = (v: string) => (v || '').toLowerCase().replace(/\b(nill?|none|null)\b/g, ' ').replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const slugs = new Map<number, string>();
   const used = new Set<string>();
   for (const j of [...journals].sort((a, b) => a.id - b.id)) {
