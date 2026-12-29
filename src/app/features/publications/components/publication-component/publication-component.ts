@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { PLATFORM_ID } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-import { ApiService, Journal, JournalArticle, FilterParams, buildJournalSlugs } from '../../../../core/api/service/publication/journal-service';
+import { ApiService, Journal, JournalArticle, FilterParams, buildJournalSlugs, articleLink } from '../../../../core/api/service/publication/journal-service';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../../enviornments/enviornment';
 
@@ -57,6 +57,7 @@ export class PublicationComponent implements OnInit, OnDestroy {
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
+  readonly articleLink = articleLink;
   private slugs = new Map<number, string>();
 
   ngOnInit() {

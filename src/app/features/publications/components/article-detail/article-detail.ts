@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ApiService, JournalArticle } from '../../../../core/api/service/publication/journal-service';
+import { CommonModule, Location } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ApiService, JournalArticle, articleLink } from '../../../../core/api/service/publication/journal-service';
 import { environment } from '../../../../../enviornments/enviornment';
 
 @Component({
@@ -20,7 +20,9 @@ export class ArticleDetail implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private router: Router,
+    private location: Location
   ) { }
 
   ngOnInit(): void {
@@ -42,6 +44,8 @@ export class ArticleDetail implements OnInit {
       next: (res) => {
         this.article = res.data;
         this.journal = res.journal;
+        // Old /article/:id links (and renamed titles) show the named URL, without reloading.
+        this.location.replaceState(this.router.serializeUrl(this.router.createUrlTree(articleLink(res.data))));
         this.isLoading = false;
       },
       error: (err) => {

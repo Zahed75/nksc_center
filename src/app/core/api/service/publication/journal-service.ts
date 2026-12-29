@@ -111,6 +111,21 @@ export function buildJournalSlugs(journals: Journal[]): Map<number, string> {
   return slugs;
 }
 
+/**
+ * URL of an article's own page: "/publications/article/267/perceived-barriers-...".
+ * The id keeps it unique; the title makes it readable. Bangla titles keep their letters.
+ */
+export function articleLink(article: { id: number; title?: string; title_bn?: string }): (string | number)[] {
+  const words = (article.title || article.title_bn || '').toLowerCase()
+    .replace(/['’]/g, '').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  let slug = '';
+  for (const w of words) {
+    if (slug && slug.length + w.length >= 80) break;
+    slug += (slug ? '-' : '') + w;
+  }
+  return slug ? ['/publications/article', article.id, slug] : ['/publications/article', article.id];
+}
+
 @Injectable({
   providedIn: 'root'
 })

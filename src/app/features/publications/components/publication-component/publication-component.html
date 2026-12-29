@@ -166,7 +166,7 @@
                 }
               </p>
             </div>
-            <button class="view-article-btn" (click)="openAbstractPreview(article)">View Article</button>
+            <a class="view-article-btn" [routerLink]="articleLink(article)" style="text-decoration: none;">View Article</a>
           </div>
 
           <!-- Inline abstract preview (expands below the clicked article) -->
@@ -215,7 +215,7 @@
             </div>
 
             <div class="aip-footer">
-              <a class="btn-view-full" [routerLink]="['/publications/article', selectedArticle!.id]"
+              <a class="btn-view-full" [routerLink]="articleLink(selectedArticle!)"
                 style="text-decoration: none;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
                   <circle cx="11" cy="11" r="8" />

@@ -19,6 +19,7 @@ export const routes: Routes = [
   { path: 'publications', component: PublicationComponent },
   { path: 'publications/:slug', component: PublicationComponent },
   { path: 'publications/article/:id', loadComponent: () => import('./features/publications/components/article-detail/article-detail').then(m => m.ArticleDetail) },
+  { path: 'publications/article/:id/:slug', loadComponent: () => import('./features/publications/components/article-detail/article-detail').then(m => m.ArticleDetail) },
   { path: 'elibrary', component: ElibraryComponent },
   { path: 'gallery', component: GalleryComponent },
   { path: 'gallery/:slug', component: EventDetailComponent },
